@@ -24,42 +24,36 @@ export default function App() {
           aria-labelledby="montar-ficha-titulo"
           className="mt-12 lg:mt-16"
         >
-          <div className="flex flex-wrap items-start gap-8 lg:gap-12">
-            <div className="w-full lg:w-[416px] lg:shrink-0">
-              <h2
-                id="montar-ficha-titulo"
-                className="display mb-6 text-[32px] lg:text-[40px]"
-              >
-                Conte como você treina
-              </h2>
-              <WorkoutForm
-                onSubmit={generate}
-                busy={status === 'loading'}
-              />
-            </div>
+          <h2
+            id="montar-ficha-titulo"
+            className="display mb-6 text-[32px] lg:text-[40px]"
+          >
+            Conte como você treina
+          </h2>
+          <WorkoutForm
+            onSubmit={generate}
+            busy={status === 'loading'}
+          />
 
-            <div className="min-w-0 flex-[999_1_520px]">
-              <p role="status" className="text-sm text-muted empty:hidden">
-                {status === 'success' && 'Ficha gerada. A exibição chega na próxima etapa.'}
+          <p role="status" className="mt-6 text-sm text-muted empty:hidden">
+            {status === 'success' && 'Ficha gerada. A exibição chega na próxima etapa.'}
+          </p>
+
+          {status === 'error' && (
+            <div role="alert" className="mt-6 rounded-xl bg-danger-bg p-5 text-danger">
+              <p className="font-semibold">Não foi possível gerar sua ficha.</p>
+              <p className="mt-1 text-sm">
+                O servidor pode estar ocupado ou sua conexão caiu. Tente de novo.
               </p>
-
-              {status === 'error' && (
-                <div role="alert" className="rounded-xl bg-danger-bg p-5 text-danger">
-                  <p className="font-semibold">Não foi possível gerar sua ficha.</p>
-                  <p className="mt-1 text-sm">
-                    O servidor pode estar ocupado ou sua conexão caiu. Tente de novo.
-                  </p>
-                  <Button
-                    variant="secondary"
-                    className="mt-4"
-                    onClick={() => generate(values)}
-                  >
-                    Tentar de novo
-                  </Button>
-                </div>
-              )}
+              <Button
+                variant="secondary"
+                className="mt-4"
+                onClick={() => generate(values)}
+              >
+                Tentar de novo
+              </Button>
             </div>
-          </div>
+          )}
         </section>
       </main>
     </div>
