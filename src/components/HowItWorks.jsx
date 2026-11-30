@@ -38,7 +38,7 @@ export default function HowItWorks() {
         {STEPS.map(({ number, title, description }) => (
           <article
             key={number}
-            className="min-w-[280px] flex-1 rounded-[20px] border border-line bg-surface p-5 lg:p-6"
+            className="min-w-full flex-1 rounded-[20px] border border-line bg-surface p-5 sm:min-w-[280px] lg:p-6"
           >
             <span
               aria-hidden="true"
