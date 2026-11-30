@@ -36,7 +36,7 @@ export function ChoiceGroup({ legend, name, options, value, onChange, variant = 
           <label
             key={opt.value}
             className={cn(
-              'group flex cursor-pointer select-none rounded-control border border-line bg-surface',
+              'group flex min-w-0 cursor-pointer select-none rounded-control border border-line bg-surface',
               'transition-[background-color,border-color,transform] duration-150',
               'hover:border-ink/40 active:scale-[.98]',
               'has-[:checked]:border-accent has-[:checked]:bg-accent-soft',
