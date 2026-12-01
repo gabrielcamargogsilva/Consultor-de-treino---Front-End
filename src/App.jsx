@@ -1,13 +1,12 @@
 import Header from './components/Header';
 import Hero from './components/Hero';
 import HowItWorks from './components/HowItWorks';
+import SheetStates from './components/SheetStates';
 import WorkoutForm from './components/WorkoutForm';
 import WorkoutResult from './components/WorkoutResult';
-import { Button } from './components/ui/Button';
 import { useWorkoutGenerator } from './hooks/useWorkoutGenerator';
-import { cn } from './lib/cn';
 
-// Página principal. Os estados da folha (vazio, esqueleto e erro) chegam na Parte 7.
+// Página principal. A CTA da dieta e o rodapé entram na Parte 8.
 export default function App() {
   const { status, plan, values, generate, reset } = useWorkoutGenerator();
   const hasPlan = status === 'success' && Boolean(plan);
@@ -26,8 +25,8 @@ export default function App() {
           aria-labelledby="montar-ficha-titulo"
           className="mt-12 lg:mt-16"
         >
-          <div className={cn(hasPlan && 'flex flex-wrap items-start gap-8 lg:gap-12')}>
-            <div className={cn('w-full', hasPlan && 'lg:w-[416px] lg:shrink-0')}>
+          <div className="flex flex-wrap items-start gap-8 lg:gap-12">
+            <div className="w-full lg:w-[416px] lg:shrink-0">
               <h2
                 id="montar-ficha-titulo"
                 className="display mb-6 text-[32px] lg:text-[40px]"
@@ -40,28 +39,14 @@ export default function App() {
               />
             </div>
 
-            {hasPlan && (
-              <div className="min-w-0 w-full flex-[999_1_520px]">
+            <div className="min-w-0 w-full flex-[999_1_520px]">
+              {hasPlan ? (
                 <WorkoutResult plan={plan} values={values} onReset={reset} />
-              </div>
-            )}
-          </div>
-
-          {status === 'error' && (
-            <div role="alert" className="mt-6 rounded-xl bg-danger-bg p-5 text-danger">
-              <p className="font-semibold">Não foi possível gerar sua ficha.</p>
-              <p className="mt-1 text-sm">
-                O servidor pode estar ocupado ou sua conexão caiu. Tente de novo.
-              </p>
-              <Button
-                variant="secondary"
-                className="mt-4"
-                onClick={() => generate(values)}
-              >
-                Tentar de novo
-              </Button>
+              ) : (
+                <SheetStates status={status} onRetry={() => generate(values)} />
+              )}
             </div>
-          )}
+          </div>
         </section>
       </main>
     </div>
