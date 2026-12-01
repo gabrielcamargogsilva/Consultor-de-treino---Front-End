@@ -3,11 +3,6 @@ import { Icon } from './ui/Icon';
 const NAV_LINKS = [
   { label: 'Como funciona', href: '#como-funciona' },
   { label: 'Montar ficha', href: '#montar-ficha' },
-  {
-    label: 'Dieta personalizada',
-    href: 'https://front-receita.vercel.app/',
-    external: true,
-  },
 ];
 
 /** Cabeçalho principal com marca e navegação. */
