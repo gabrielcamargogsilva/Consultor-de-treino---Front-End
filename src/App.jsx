@@ -1,3 +1,5 @@
+import DietCta from './components/DietCta';
+import Footer from './components/Footer';
 import Header from './components/Header';
 import Hero from './components/Hero';
 import HowItWorks from './components/HowItWorks';
@@ -6,16 +8,16 @@ import WorkoutForm from './components/WorkoutForm';
 import WorkoutResult from './components/WorkoutResult';
 import { useWorkoutGenerator } from './hooks/useWorkoutGenerator';
 
-// Página principal. A CTA da dieta e o rodapé entram na Parte 8.
+// Página principal do TreinAI.
 export default function App() {
   const { status, plan, values, generate, reset } = useWorkoutGenerator();
   const hasPlan = status === 'success' && Boolean(plan);
 
   return (
-    <div className="min-h-dvh bg-canvas text-ink">
+    <div className="flex min-h-dvh flex-col bg-canvas text-ink">
       <Header />
 
-      <main className="mx-auto max-w-[1152px] px-4 pb-20 pt-4 lg:px-8 lg:pt-6">
+      <main className="mx-auto w-full max-w-[1152px] flex-1 px-4 pb-16 pt-4 lg:px-8 lg:pb-20 lg:pt-6">
         <Hero />
 
         <HowItWorks />
@@ -48,7 +50,11 @@ export default function App() {
             </div>
           </div>
         </section>
+
+        <DietCta />
       </main>
+
+      <Footer />
     </div>
   );
 }
