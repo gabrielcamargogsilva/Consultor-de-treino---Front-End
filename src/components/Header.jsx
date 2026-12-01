@@ -8,7 +8,7 @@ const NAV_LINKS = [
 /** Cabeçalho principal com marca e navegação. */
 export default function Header() {
   return (
-    <header className="mx-auto flex max-w-[1152px] items-center justify-between px-4 pt-5 pb-2 lg:px-8 lg:pt-7">
+    <header className="mx-auto flex w-full max-w-[1152px] items-center justify-between px-4 pt-5 pb-2 lg:px-8 lg:pt-7">
       <a
         href="#topo"
         id="topo"
