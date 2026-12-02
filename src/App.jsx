@@ -20,6 +20,36 @@ export default function App() {
   const barbellElements = useRef([]);
   const formSection = useRef(null);
 
+  const animateGenerationStart = () => {
+    const hiddenElements = [...heroElements.current, formSection.current].filter(Boolean);
+    const duration = getMotionDuration(0.3);
+
+    gsap.to(hiddenElements, {
+      autoAlpha: 0,
+      x: -18,
+      duration,
+      ease: 'power2.out',
+      overwrite: 'auto',
+      onComplete: () => gsap.set(hiddenElements, { display: 'none' }),
+    });
+    gsap.to(barbellElements.current.filter(Boolean), {
+      rotationY: '+=360',
+      transformPerspective: 900,
+      transformOrigin: 'center center',
+      duration: getMotionDuration(1.1),
+      ease: 'power2.inOut',
+      overwrite: 'auto',
+    });
+  };
+
+  const handleGenerate = (values) => {
+    if (!isIntroHidden) {
+      previousIntroHidden.current = true;
+      animateGenerationStart();
+    }
+    return generate(values);
+  };
+
   useLayoutEffect(() => {
     if (previousIntroHidden.current === isIntroHidden) return;
     previousIntroHidden.current = isIntroHidden;
@@ -28,22 +58,7 @@ export default function App() {
     const duration = getMotionDuration(0.3);
 
     if (isIntroHidden) {
-      gsap.to(hiddenElements, {
-        autoAlpha: 0,
-        x: -18,
-        duration,
-        ease: 'power2.out',
-        overwrite: 'auto',
-        onComplete: () => gsap.set(hiddenElements, { display: 'none' }),
-      });
-      gsap.to(barbellElements.current.filter(Boolean), {
-        rotationY: '+=360',
-        transformPerspective: 900,
-        transformOrigin: 'center center',
-        duration: getMotionDuration(1.1),
-        ease: 'power2.inOut',
-        overwrite: 'auto',
-      });
+      animateGenerationStart();
       return undefined;
     }
 
@@ -102,7 +117,7 @@ export default function App() {
                 Conte como você treina
               </h2>
               <WorkoutForm
-                onSubmit={generate}
+                onSubmit={handleGenerate}
                 busy={status === 'loading'}
               />
             </div>
@@ -111,7 +126,7 @@ export default function App() {
               {hasPlan ? (
                 <WorkoutResult plan={plan} values={values} onReset={reset} />
               ) : (
-                <SheetStates status={status} onRetry={() => generate(values)} />
+                <SheetStates status={status} onRetry={() => handleGenerate(values)} />
               )}
             </div>
           </div>
