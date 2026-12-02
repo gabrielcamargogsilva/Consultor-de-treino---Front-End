@@ -33,11 +33,12 @@ function BarbellIllustration({ motionRef }) {
 }
 
 /** Seção de abertura com chamada principal e prévia visual da ficha. */
-export default function Hero({ hiddenElements, barbellElements, ariaHidden, status }) {
+export default function Hero({ sectionRef, hiddenElements, barbellElements, ariaHidden, status }) {
   const isLoading = status === 'loading';
 
   return (
     <section
+      ref={sectionRef}
       aria-labelledby="hero-titulo"
       className="rounded-[24px] bg-accent p-5 text-canvas sm:p-8 lg:rounded-[32px] lg:p-14"
     >

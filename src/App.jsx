@@ -18,10 +18,33 @@ export default function App() {
   const previousIntroHidden = useRef(isIntroHidden);
   const heroElements = useRef([]);
   const barbellElements = useRef([]);
+  const heroSection = useRef(null);
   const formSection = useRef(null);
   const howItWorksSection = useRef(null);
   const scrollProxy = useRef({ y: 0 });
   const scrollTween = useRef(null);
+
+  const animateScrollTo = (target, onComplete) => {
+    const duration = getMotionDuration(0.75);
+    const targetY = target.getBoundingClientRect().top + window.scrollY;
+
+    scrollTween.current?.kill();
+    if (!duration) {
+      window.scrollTo(0, targetY);
+      onComplete?.();
+      return;
+    }
+
+    scrollProxy.current.y = window.scrollY;
+    scrollTween.current = gsap.to(scrollProxy.current, {
+      y: targetY,
+      duration,
+      ease: 'power2.inOut',
+      overwrite: 'auto',
+      onUpdate: () => window.scrollTo(0, scrollProxy.current.y),
+      onComplete,
+    });
+  };
 
   const handleInPageNavigation = (event) => {
     if (!(event.target instanceof Element)) return;
@@ -43,21 +66,10 @@ export default function App() {
     if (!target) return;
 
     event.preventDefault();
-    scrollTween.current?.kill();
-    scrollProxy.current.y = window.scrollY;
-    const targetY = target.getBoundingClientRect().top + window.scrollY;
-
-    scrollTween.current = gsap.to(scrollProxy.current, {
-      y: targetY,
-      duration,
-      ease: 'power2.inOut',
-      overwrite: 'auto',
-      onUpdate: () => window.scrollTo(0, scrollProxy.current.y),
-      onComplete: () => {
-        if (window.location.hash !== link.hash) {
-          window.history.pushState(null, '', link.hash);
-        }
-      },
+    animateScrollTo(target, () => {
+      if (window.location.hash !== link.hash) {
+        window.history.pushState(null, '', link.hash);
+      }
     });
   };
 
@@ -91,6 +103,7 @@ export default function App() {
     if (!isIntroHidden) {
       previousIntroHidden.current = true;
       animateGenerationStart();
+      if (heroSection.current) animateScrollTo(heroSection.current);
     }
     return generate(values);
   };
@@ -145,6 +158,7 @@ export default function App() {
 
       <main className="mx-auto w-full max-w-[1152px] flex-1 px-4 pb-16 pt-4 lg:px-8 lg:pb-20 lg:pt-6">
         <Hero
+          sectionRef={heroSection}
           hiddenElements={heroElements}
           barbellElements={barbellElements}
           ariaHidden={isIntroHidden}
