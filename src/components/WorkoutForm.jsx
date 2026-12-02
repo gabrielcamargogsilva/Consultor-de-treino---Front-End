@@ -27,7 +27,7 @@ export default function WorkoutForm({ onSubmit, busy }) {
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-8" noValidate>
+    <form onSubmit={handleSubmit} className="w-full space-y-8" noValidate>
       <ChoiceGroup
         legend="Objetivo"
         name="objetivo"

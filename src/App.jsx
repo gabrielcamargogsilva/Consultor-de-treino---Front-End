@@ -148,31 +148,26 @@ export default function App() {
           aria-labelledby="montar-ficha-titulo"
           className="mt-12 lg:mt-16"
         >
-          <div className="flex flex-wrap items-start gap-8 lg:gap-12">
-            <div
-              ref={formSection}
-              className="w-full lg:w-[416px] lg:shrink-0"
+          <div ref={formSection} className="w-full">
+            <h2
+              id="montar-ficha-titulo"
+              className="display mb-6 text-[32px] lg:text-[40px]"
             >
-              <h2
-                id="montar-ficha-titulo"
-                className="display mb-6 text-[32px] lg:text-[40px]"
-              >
-                Conte como você treina
-              </h2>
-              <WorkoutForm
-                onSubmit={handleGenerate}
-                busy={status === 'loading'}
-              />
-            </div>
-
-            <div className="min-w-0 w-full flex-[999_1_520px]">
-              {hasPlan ? (
-                <WorkoutResult plan={plan} values={values} onReset={reset} />
-              ) : (
-                <SheetStates status={status} onRetry={() => handleGenerate(values)} />
-              )}
-            </div>
+              Conte como você treina
+            </h2>
+            <WorkoutForm
+              onSubmit={handleGenerate}
+              busy={status === 'loading'}
+            />
           </div>
+
+          {hasPlan && <WorkoutResult plan={plan} values={values} onReset={reset} />}
+          {status === 'loading' && <SheetStates status={status} />}
+          {status === 'error' && (
+            <div className="mt-8">
+              <SheetStates status={status} onRetry={() => handleGenerate(values)} />
+            </div>
+          )}
         </section>
       </main>
 
