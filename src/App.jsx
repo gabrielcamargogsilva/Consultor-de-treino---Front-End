@@ -22,24 +22,29 @@ export default function App() {
   const scrollProxy = useRef({ y: 0 });
   const scrollTween = useRef(null);
 
-  const handleBuildClick = (event) => {
+  const handleInPageNavigation = (event) => {
+    if (!(event.target instanceof Element)) return;
+    const link = event.target.closest('a[href^="#"]');
     const duration = getMotionDuration(0.75);
     if (
+      !link ||
       !duration ||
       event.button !== 0 ||
       event.metaKey ||
       event.ctrlKey ||
       event.shiftKey ||
-      event.altKey ||
-      !formSection.current
+      event.altKey
     ) {
       return;
     }
 
+    const target = document.getElementById(link.hash.slice(1));
+    if (!target) return;
+
     event.preventDefault();
     scrollTween.current?.kill();
     scrollProxy.current.y = window.scrollY;
-    const targetY = formSection.current.getBoundingClientRect().top + window.scrollY;
+    const targetY = target.getBoundingClientRect().top + window.scrollY;
 
     scrollTween.current = gsap.to(scrollProxy.current, {
       y: targetY,
@@ -47,7 +52,11 @@ export default function App() {
       ease: 'power2.inOut',
       overwrite: 'auto',
       onUpdate: () => window.scrollTo(0, scrollProxy.current.y),
-      onComplete: () => window.history.replaceState(null, '', '#montar-ficha'),
+      onComplete: () => {
+        if (window.location.hash !== link.hash) {
+          window.history.pushState(null, '', link.hash);
+        }
+      },
     });
   };
 
@@ -119,7 +128,10 @@ export default function App() {
   }, [isIntroHidden]);
 
   return (
-    <div className="flex min-h-dvh flex-col bg-canvas text-ink">
+    <div
+      className="flex min-h-dvh flex-col bg-canvas text-ink"
+      onClick={handleInPageNavigation}
+    >
       <Header />
 
       <main className="mx-auto w-full max-w-[1152px] flex-1 px-4 pb-16 pt-4 lg:px-8 lg:pb-20 lg:pt-6">
@@ -127,7 +139,6 @@ export default function App() {
           hiddenElements={heroElements}
           barbellElements={barbellElements}
           ariaHidden={isIntroHidden}
-          onBuildClick={handleBuildClick}
         />
 
         <HowItWorks />

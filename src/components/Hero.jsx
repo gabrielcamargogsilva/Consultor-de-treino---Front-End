@@ -33,7 +33,7 @@ function BarbellIllustration({ motionRef }) {
 }
 
 /** Seção de abertura com chamada principal e prévia visual da ficha. */
-export default function Hero({ hiddenElements, barbellElements, ariaHidden, onBuildClick }) {
+export default function Hero({ hiddenElements, barbellElements, ariaHidden }) {
   return (
     <section
       aria-hidden={ariaHidden}
@@ -55,7 +55,6 @@ export default function Hero({ hiddenElements, barbellElements, ariaHidden, onBu
           <div className="mt-6 flex flex-col gap-3 sm:mt-7 sm:flex-row sm:items-center sm:gap-5">
             <Button
               href="#montar-ficha"
-              onClick={onBuildClick}
               variant="inverse"
               size="lg"
               className="h-[50px] w-full rounded-[14px] sm:h-[52px] sm:w-auto"
