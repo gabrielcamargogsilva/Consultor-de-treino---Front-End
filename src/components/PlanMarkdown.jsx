@@ -35,7 +35,7 @@ const components = {
       {children}
     </ol>
   ),
-  li: ({ children }) => <li className="pl-1">{children}</li>,
+  li: ({ children }) => <li className="workout-exercise pl-1">{children}</li>,
   strong: ({ children }) => <strong className="font-semibold text-ink">{children}</strong>,
   hr: () => <hr className="my-6 border-line" />,
   blockquote: ({ children }) => (
@@ -59,7 +59,7 @@ const components = {
     </tbody>
   ),
   tr: ({ children }) => (
-    <tr className="block rounded-control border border-line bg-canvas p-3.5 sm:table-row sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0">
+    <tr className="workout-exercise block rounded-control border border-line bg-canvas p-3.5 sm:table-row sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0">
       {children}
     </tr>
   ),
