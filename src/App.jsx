@@ -19,6 +19,37 @@ export default function App() {
   const heroElements = useRef([]);
   const barbellElements = useRef([]);
   const formSection = useRef(null);
+  const scrollProxy = useRef({ y: 0 });
+  const scrollTween = useRef(null);
+
+  const handleBuildClick = (event) => {
+    const duration = getMotionDuration(0.75);
+    if (
+      !duration ||
+      event.button !== 0 ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey ||
+      !formSection.current
+    ) {
+      return;
+    }
+
+    event.preventDefault();
+    scrollTween.current?.kill();
+    scrollProxy.current.y = window.scrollY;
+    const targetY = formSection.current.getBoundingClientRect().top + window.scrollY;
+
+    scrollTween.current = gsap.to(scrollProxy.current, {
+      y: targetY,
+      duration,
+      ease: 'power2.inOut',
+      overwrite: 'auto',
+      onUpdate: () => window.scrollTo(0, scrollProxy.current.y),
+      onComplete: () => window.history.replaceState(null, '', '#montar-ficha'),
+    });
+  };
 
   const animateGenerationStart = () => {
     const hiddenElements = [...heroElements.current, formSection.current].filter(Boolean);
@@ -96,6 +127,7 @@ export default function App() {
           hiddenElements={heroElements}
           barbellElements={barbellElements}
           ariaHidden={isIntroHidden}
+          onBuildClick={handleBuildClick}
         />
 
         <HowItWorks />
