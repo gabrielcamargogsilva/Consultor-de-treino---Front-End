@@ -2,21 +2,6 @@ import { Button } from './ui/Button';
 
 const EXERCISE_CHIPS = ['4 séries', '8 a 10 reps', '90 s'];
 
-function WorkoutStatus({ status, className }) {
-  const isLoading = status === 'loading';
-
-  return (
-    <div role="status" className={className}>
-      <p className="text-[13px] text-muted">
-        {isLoading ? 'Preparando seu treino' : 'Treino personalizado'}
-      </p>
-      <p className="display mt-0.5 text-[18px] leading-tight">
-        {isLoading ? 'Organizando seus exercícios…' : 'Sua ficha está pronta'}
-      </p>
-    </div>
-  );
-}
-
 function BarbellIllustration({ motionRef }) {
   return (
     <svg
@@ -49,33 +34,39 @@ function BarbellIllustration({ motionRef }) {
 
 /** Seção de abertura com chamada principal e prévia visual da ficha. */
 export default function Hero({ hiddenElements, barbellElements, ariaHidden, status }) {
+  const isLoading = status === 'loading';
+
   return (
     <section
-      aria-label={ariaHidden ? 'Status do treino' : undefined}
-      aria-labelledby={ariaHidden ? undefined : 'hero-titulo'}
+      aria-labelledby="hero-titulo"
       className="rounded-[24px] bg-accent p-5 text-canvas sm:p-8 lg:rounded-[32px] lg:p-14"
     >
-      {ariaHidden && (
-        <h1 id="hero-status-title" className="sr-only">
-          {status === 'loading' ? 'Preparando sua ficha de treino' : 'Sua ficha está pronta'}
-        </h1>
-      )}
       <div className="grid gap-6 lg:grid-cols-[1.08fr_0.92fr] lg:items-center lg:gap-10">
-        <div
-          ref={(element) => { hiddenElements.current[0] = element; }}
-          aria-hidden={ariaHidden}
-        >
+        <div aria-live={ariaHidden ? 'polite' : undefined}>
           <h1
             id="hero-titulo"
             className="display text-[42px] leading-[0.98] lg:text-[68px]"
           >
-            Monte sua ficha de treino
+            {ariaHidden
+              ? isLoading
+                ? 'Montando sua ficha…'
+                : 'Seu treino está pronto'
+              : 'Monte sua ficha de treino'}
           </h1>
           <p className="mt-4 max-w-[36ch] text-[17px] leading-snug text-canvas/85 lg:mt-5 lg:text-[19px]">
-            Escolha objetivo, nível e equipamentos. Receba uma ficha organizada para o seu ritmo.
+            {ariaHidden
+              ? isLoading
+                ? 'Estamos organizando seus exercícios para o seu objetivo.'
+                : 'Confira abaixo sua ficha personalizada e os exercícios recomendados.'
+              : 'Escolha objetivo, nível e equipamentos. Receba uma ficha organizada para o seu ritmo.'}
           </p>
 
-          <div className="mt-6 flex flex-col gap-3 sm:mt-7 sm:flex-row sm:items-center sm:gap-5">
+          <div
+            ref={(element) => { hiddenElements.current[0] = element; }}
+            aria-hidden={ariaHidden}
+            inert={ariaHidden}
+            className="mt-6 flex flex-col gap-3 sm:mt-7 sm:flex-row sm:items-center sm:gap-5"
+          >
             <Button
               href="#montar-ficha"
               variant="inverse"
@@ -94,18 +85,18 @@ export default function Hero({ hiddenElements, barbellElements, ariaHidden, stat
         </div>
 
         {/* Cartão resumido no celular */}
-        <div className="flex items-center justify-between gap-3 rounded-[18px] bg-surface p-4 text-ink shadow-sheet lg:hidden">
-          {ariaHidden ? (
-            <WorkoutStatus status={status} className="min-w-0 flex-1" />
-          ) : (
-            <div
-              ref={(element) => { hiddenElements.current[1] = element; }}
-              aria-hidden={ariaHidden}
-            >
-              <p className="text-[13px] text-muted">Treino A</p>
-              <p className="display mt-0.5 text-[22px]">Peito e tríceps</p>
-            </div>
-          )}
+        <div
+          className={`flex items-center justify-between gap-3 rounded-[18px] p-4 lg:hidden ${
+            ariaHidden ? 'bg-accent' : 'bg-surface text-ink shadow-sheet'
+          }`}
+        >
+          <div
+            ref={(element) => { hiddenElements.current[1] = element; }}
+            aria-hidden={ariaHidden}
+          >
+            <p className="text-[13px] text-muted">Treino A</p>
+            <p className="display mt-0.5 text-[22px]">Peito e tríceps</p>
+          </div>
           <div className="w-28 shrink-0">
             <BarbellIllustration
               motionRef={(element) => { barbellElements.current[0] = element; }}
@@ -119,36 +110,29 @@ export default function Hero({ hiddenElements, barbellElements, ariaHidden, stat
             motionRef={(element) => { barbellElements.current[1] = element; }}
           />
 
-          {ariaHidden ? (
-            <WorkoutStatus
-              status={status}
-              className="absolute bottom-1 left-0 rounded-[18px] bg-surface px-5 py-4 text-ink shadow-sheet"
-            />
-          ) : (
-            <div
-              ref={(element) => { hiddenElements.current[2] = element; }}
-              aria-hidden={ariaHidden}
-            >
-              <div className="absolute right-0 top-1 rounded-[18px] bg-surface px-5 py-4 text-ink shadow-sheet">
-                <p className="text-[13px] text-muted">Treino A</p>
-                <p className="display mt-0.5 text-[22px]">Peito e tríceps</p>
-              </div>
+          <div
+            ref={(element) => { hiddenElements.current[2] = element; }}
+            aria-hidden={ariaHidden}
+          >
+            <div className="absolute right-0 top-1 rounded-[18px] bg-surface px-5 py-4 text-ink shadow-sheet">
+              <p className="text-[13px] text-muted">Treino A</p>
+              <p className="display mt-0.5 text-[22px]">Peito e tríceps</p>
+            </div>
 
-              <div className="absolute bottom-1 left-0 rounded-[18px] bg-surface px-5 py-4 text-ink shadow-sheet">
-                <p className="text-[15px] font-semibold">Supino reto com barra</p>
-                <div className="mt-2.5 flex flex-wrap gap-1.5">
-                  {EXERCISE_CHIPS.map((chip) => (
-                    <span
-                      key={chip}
-                      className="rounded-full bg-accent/12 px-2.5 py-1 text-xs font-medium text-accent-strong tabular-nums"
-                    >
-                      {chip}
-                    </span>
-                  ))}
-                </div>
+            <div className="absolute bottom-1 left-0 rounded-[18px] bg-surface px-5 py-4 text-ink shadow-sheet">
+              <p className="text-[15px] font-semibold">Supino reto com barra</p>
+              <div className="mt-2.5 flex flex-wrap gap-1.5">
+                {EXERCISE_CHIPS.map((chip) => (
+                  <span
+                    key={chip}
+                    className="rounded-full bg-accent/12 px-2.5 py-1 text-xs font-medium text-accent-strong tabular-nums"
+                  >
+                    {chip}
+                  </span>
+                ))}
               </div>
             </div>
-          )}
+          </div>
         </div>
       </div>
     </section>
