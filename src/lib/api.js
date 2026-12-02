@@ -1,13 +1,28 @@
+import { MOCK_WORKOUT_RESPONSE } from '../data/mockWorkout';
+
 // Mesmo back-end e mesmos endpoints da versão Vanilla.
 // Para testar localmente, crie .env.local com VITE_API_URL=http://127.0.0.1:5000
+// VITE_USE_MOCK_API=true substitui somente a geração de treinos.
 const API_URL =
   import.meta.env.VITE_API_URL ?? 'https://consultor-de-treino-back-end.vercel.app';
+const USE_MOCK_API = import.meta.env.VITE_USE_MOCK_API === 'true';
 
 /**
  * POST /gerar_treino
  * Resposta esperada: { plano_markdown, avisos_importantes?: string[], sugestoes_adicionais?: string }
  */
 export async function gerarTreino(payload, signal) {
+  if (USE_MOCK_API) {
+    if (signal?.aborted) {
+      throw new DOMException('A geração do treino foi cancelada.', 'AbortError');
+    }
+
+    return {
+      ...MOCK_WORKOUT_RESPONSE,
+      avisos_importantes: [...MOCK_WORKOUT_RESPONSE.avisos_importantes],
+    };
+  }
+
   const res = await fetch(`${API_URL}/gerar_treino`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },

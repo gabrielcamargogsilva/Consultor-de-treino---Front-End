@@ -1,3 +1,5 @@
+import { useLayoutEffect, useRef } from 'react';
+import { gsap } from 'gsap';
 import Footer from './components/Footer';
 import Header from './components/Header';
 import Hero from './components/Hero';
@@ -6,18 +8,80 @@ import SheetStates from './components/SheetStates';
 import WorkoutForm from './components/WorkoutForm';
 import WorkoutResult from './components/WorkoutResult';
 import { useWorkoutGenerator } from './hooks/useWorkoutGenerator';
+import { getMotionDuration } from './lib/motion';
 
 // Página principal do TreinAI.
 export default function App() {
   const { status, plan, values, generate, reset } = useWorkoutGenerator();
   const hasPlan = status === 'success' && Boolean(plan);
+  const isIntroHidden = status === 'loading' || hasPlan;
+  const previousIntroHidden = useRef(isIntroHidden);
+  const heroElements = useRef([]);
+  const barbellElements = useRef([]);
+  const formSection = useRef(null);
+
+  useLayoutEffect(() => {
+    if (previousIntroHidden.current === isIntroHidden) return;
+    previousIntroHidden.current = isIntroHidden;
+
+    const hiddenElements = [...heroElements.current, formSection.current].filter(Boolean);
+    const duration = getMotionDuration(0.3);
+
+    if (isIntroHidden) {
+      gsap.to(hiddenElements, {
+        autoAlpha: 0,
+        x: -18,
+        duration,
+        ease: 'power2.out',
+        overwrite: 'auto',
+        onComplete: () => gsap.set(hiddenElements, { display: 'none' }),
+      });
+      gsap.to(barbellElements.current.filter(Boolean), {
+        rotationY: '+=360',
+        transformPerspective: 900,
+        transformOrigin: 'center center',
+        duration: getMotionDuration(1.1),
+        ease: 'power2.inOut',
+        overwrite: 'auto',
+      });
+      return undefined;
+    }
+
+    gsap.set(hiddenElements, {
+      clearProps: 'display',
+      autoAlpha: 0,
+      x: -18,
+    });
+    gsap.to(hiddenElements, {
+      autoAlpha: 1,
+      x: 0,
+      duration,
+      ease: 'power2.out',
+      overwrite: 'auto',
+      clearProps: 'opacity,visibility,transform',
+    });
+    gsap.to(barbellElements.current.filter(Boolean), {
+      rotationY: 0,
+      transformPerspective: 900,
+      transformOrigin: 'center center',
+      duration: getMotionDuration(0.35),
+      ease: 'power2.out',
+      overwrite: 'auto',
+      clearProps: 'transform',
+    });
+    return undefined;
+  }, [isIntroHidden]);
 
   return (
     <div className="flex min-h-dvh flex-col bg-canvas text-ink">
       <Header />
 
       <main className="mx-auto w-full max-w-[1152px] flex-1 px-4 pb-16 pt-4 lg:px-8 lg:pb-20 lg:pt-6">
-        <Hero />
+        <Hero
+          hiddenElements={heroElements}
+          barbellElements={barbellElements}
+          ariaHidden={isIntroHidden}
+        />
 
         <HowItWorks />
 
@@ -27,7 +91,10 @@ export default function App() {
           className="mt-12 lg:mt-16"
         >
           <div className="flex flex-wrap items-start gap-8 lg:gap-12">
-            <div className="w-full lg:w-[416px] lg:shrink-0">
+            <div
+              ref={formSection}
+              className="w-full lg:w-[416px] lg:shrink-0"
+            >
               <h2
                 id="montar-ficha-titulo"
                 className="display mb-6 text-[32px] lg:text-[40px]"

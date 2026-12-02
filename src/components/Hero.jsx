@@ -2,18 +2,19 @@ import { Button } from './ui/Button';
 
 const EXERCISE_CHIPS = ['4 séries', '8 a 10 reps', '90 s'];
 
-function BarbellIllustration() {
+function BarbellIllustration({ motionRef }) {
   return (
     <svg
+      ref={motionRef}
       aria-hidden="true"
       viewBox="0 0 440 280"
       fill="none"
       className="h-auto w-full select-none"
     >
-      {/* Círculos concêntricos sutis em branco com 16% de opacidade */}
-      <circle cx="220" cy="140" r="126" stroke="#FFFFFF" strokeOpacity="0.16" strokeWidth="1.5" />
-      <circle cx="220" cy="140" r="92" stroke="#FFFFFF" strokeOpacity="0.16" strokeWidth="1.5" />
-      <circle cx="220" cy="140" r="58" stroke="#FFFFFF" strokeOpacity="0.16" strokeWidth="1.5" />
+      {/* Círculos concêntricos com a cor de contraste do tema. */}
+      <circle cx="220" cy="140" r="126" stroke="var(--on-accent)" strokeOpacity="0.16" strokeWidth="1.5" />
+      <circle cx="220" cy="140" r="92" stroke="var(--on-accent)" strokeOpacity="0.16" strokeWidth="1.5" />
+      <circle cx="220" cy="140" r="58" stroke="var(--on-accent)" strokeOpacity="0.16" strokeWidth="1.5" />
 
       {/* Barra horizontal */}
       <rect x="26" y="135" width="388" height="10" rx="5" fill="var(--canvas)" fillOpacity="0.9" />
@@ -32,14 +33,15 @@ function BarbellIllustration() {
 }
 
 /** Seção de abertura com chamada principal e prévia visual da ficha. */
-export default function Hero() {
+export default function Hero({ hiddenElements, barbellElements, ariaHidden }) {
   return (
     <section
+      aria-hidden={ariaHidden}
       aria-labelledby="hero-titulo"
       className="rounded-[24px] bg-accent p-5 text-canvas sm:p-8 lg:rounded-[32px] lg:p-14"
     >
       <div className="grid gap-6 lg:grid-cols-[1.08fr_0.92fr] lg:items-center lg:gap-10">
-        <div>
+        <div ref={(element) => { hiddenElements.current[0] = element; }}>
           <h1
             id="hero-titulo"
             className="display text-[42px] leading-[0.98] lg:text-[68px]"
@@ -69,31 +71,42 @@ export default function Hero() {
         </div>
 
         {/* Cartão resumido no celular */}
-        <div className="rounded-[18px] bg-surface p-4 text-ink shadow-sheet lg:hidden">
-          <p className="text-[13px] text-muted">Treino A</p>
-          <p className="display mt-0.5 text-[22px]">Peito e tríceps</p>
-        </div>
-
-        {/* Ilustração e cartões sobrepostos no desktop */}
-        <div className="relative hidden min-h-[296px] lg:block">
-          <BarbellIllustration />
-
-          <div className="absolute right-0 top-1 rounded-[18px] bg-surface px-5 py-4 text-ink shadow-sheet">
+        <div className="flex items-center justify-between gap-3 rounded-[18px] bg-surface p-4 text-ink shadow-sheet lg:hidden">
+          <div ref={(element) => { hiddenElements.current[1] = element; }}>
             <p className="text-[13px] text-muted">Treino A</p>
             <p className="display mt-0.5 text-[22px]">Peito e tríceps</p>
           </div>
+          <div className="w-28 shrink-0">
+            <BarbellIllustration
+              motionRef={(element) => { barbellElements.current[0] = element; }}
+            />
+          </div>
+        </div>
 
-          <div className="absolute bottom-1 left-0 rounded-[18px] bg-surface px-5 py-4 text-ink shadow-sheet">
-            <p className="text-[15px] font-semibold">Supino reto com barra</p>
-            <div className="mt-2.5 flex flex-wrap gap-1.5">
-              {EXERCISE_CHIPS.map((chip) => (
-                <span
-                  key={chip}
-                  className="rounded-full bg-accent/12 px-2.5 py-1 text-xs font-medium text-accent-strong tabular-nums"
-                >
-                  {chip}
-                </span>
-              ))}
+        {/* Ilustração e cartões sobrepostos no desktop */}
+        <div className="relative hidden min-h-[296px] lg:col-start-2 lg:block">
+          <BarbellIllustration
+            motionRef={(element) => { barbellElements.current[1] = element; }}
+          />
+
+          <div ref={(element) => { hiddenElements.current[2] = element; }}>
+            <div className="absolute right-0 top-1 rounded-[18px] bg-surface px-5 py-4 text-ink shadow-sheet">
+              <p className="text-[13px] text-muted">Treino A</p>
+              <p className="display mt-0.5 text-[22px]">Peito e tríceps</p>
+            </div>
+
+            <div className="absolute bottom-1 left-0 rounded-[18px] bg-surface px-5 py-4 text-ink shadow-sheet">
+              <p className="text-[15px] font-semibold">Supino reto com barra</p>
+              <div className="mt-2.5 flex flex-wrap gap-1.5">
+                {EXERCISE_CHIPS.map((chip) => (
+                  <span
+                    key={chip}
+                    className="rounded-full bg-accent/12 px-2.5 py-1 text-xs font-medium text-accent-strong tabular-nums"
+                  >
+                    {chip}
+                  </span>
+                ))}
+              </div>
             </div>
           </div>
         </div>
