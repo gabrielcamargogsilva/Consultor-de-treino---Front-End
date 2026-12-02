@@ -96,24 +96,8 @@
 
 /* ------------------------------------------------------------------ */
 /* Movimento                                                           */
-/* O único momento coreografado: a ficha se desdobra de cima p/ baixo. */
+/* Animações e movimento reduzido. */
 /* ------------------------------------------------------------------ */
-@keyframes sheet-in {
-  from {
-    clip-path: inset(0 0 100% 0);
-    opacity: 0.5;
-  }
-  to {
-    clip-path: inset(0 0 0 0);
-    opacity: 1;
-  }
-}
-
-/* "backwards": ao terminar, o clip-path some e a sombra não é cortada. */
-.sheet-in {
-  animation: sheet-in 600ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
-}
-
 @keyframes shimmer {
   to {
     background-position: -200% 0;
@@ -132,7 +116,15 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .sheet-in,
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0ms !important;
+    scroll-behavior: auto !important;
+  }
+
   .skeleton {
     animation: none;
   }
