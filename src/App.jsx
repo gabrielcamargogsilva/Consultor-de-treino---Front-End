@@ -19,6 +19,7 @@ export default function App() {
   const heroElements = useRef([]);
   const barbellElements = useRef([]);
   const formSection = useRef(null);
+  const howItWorksSection = useRef(null);
   const scrollProxy = useRef({ y: 0 });
   const scrollTween = useRef(null);
 
@@ -61,7 +62,11 @@ export default function App() {
   };
 
   const animateGenerationStart = () => {
-    const hiddenElements = [...heroElements.current, formSection.current].filter(Boolean);
+    const hiddenElements = [
+      ...heroElements.current,
+      formSection.current,
+      howItWorksSection.current,
+    ].filter(Boolean);
     const duration = getMotionDuration(0.3);
 
     gsap.to(hiddenElements, {
@@ -94,7 +99,11 @@ export default function App() {
     if (previousIntroHidden.current === isIntroHidden) return;
     previousIntroHidden.current = isIntroHidden;
 
-    const hiddenElements = [...heroElements.current, formSection.current].filter(Boolean);
+    const hiddenElements = [
+      ...heroElements.current,
+      formSection.current,
+      howItWorksSection.current,
+    ].filter(Boolean);
     const duration = getMotionDuration(0.3);
 
     if (isIntroHidden) {
@@ -139,9 +148,10 @@ export default function App() {
           hiddenElements={heroElements}
           barbellElements={barbellElements}
           ariaHidden={isIntroHidden}
+          status={status}
         />
 
-        <HowItWorks />
+        <HowItWorks sectionRef={howItWorksSection} />
 
         <section
           id="montar-ficha"
