@@ -18,32 +18,109 @@ export default function App() {
   const previousIntroHidden = useRef(isIntroHidden);
   const heroElements = useRef([]);
   const barbellElements = useRef([]);
+  const heroSection = useRef(null);
   const formSection = useRef(null);
+  const howItWorksSection = useRef(null);
+  const scrollProxy = useRef({ y: 0 });
+  const scrollTween = useRef(null);
+
+  const animateScrollTo = (target, onComplete) => {
+    const duration = getMotionDuration(0.75);
+    const targetY = target.getBoundingClientRect().top + window.scrollY;
+
+    scrollTween.current?.kill();
+    if (!duration) {
+      window.scrollTo(0, targetY);
+      onComplete?.();
+      return;
+    }
+
+    scrollProxy.current.y = window.scrollY;
+    scrollTween.current = gsap.to(scrollProxy.current, {
+      y: targetY,
+      duration,
+      ease: 'power2.inOut',
+      overwrite: 'auto',
+      onUpdate: () => window.scrollTo(0, scrollProxy.current.y),
+      onComplete,
+    });
+  };
+
+  const handleInPageNavigation = (event) => {
+    if (!(event.target instanceof Element)) return;
+    const link = event.target.closest('a[href^="#"]');
+    const duration = getMotionDuration(0.75);
+    if (
+      !link ||
+      !duration ||
+      event.button !== 0 ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey
+    ) {
+      return;
+    }
+
+    const target = document.getElementById(link.hash.slice(1));
+    if (!target) return;
+
+    event.preventDefault();
+    animateScrollTo(target, () => {
+      if (window.location.hash !== link.hash) {
+        window.history.pushState(null, '', link.hash);
+      }
+    });
+  };
+
+  const animateGenerationStart = () => {
+    const hiddenElements = [
+      ...heroElements.current,
+      formSection.current,
+      howItWorksSection.current,
+    ].filter(Boolean);
+    const duration = getMotionDuration(0.3);
+
+    gsap.to(hiddenElements, {
+      autoAlpha: 0,
+      x: -18,
+      duration,
+      ease: 'power2.out',
+      overwrite: 'auto',
+      onComplete: () => gsap.set(hiddenElements, { display: 'none' }),
+    });
+    gsap.to(barbellElements.current.filter(Boolean), {
+      rotationY: '+=360',
+      transformPerspective: 900,
+      transformOrigin: 'center center',
+      duration: getMotionDuration(1.1),
+      ease: 'power2.inOut',
+      overwrite: 'auto',
+    });
+  };
+
+  const handleGenerate = (values) => {
+    if (!isIntroHidden) {
+      previousIntroHidden.current = true;
+      animateGenerationStart();
+      if (heroSection.current) animateScrollTo(heroSection.current);
+    }
+    return generate(values);
+  };
 
   useLayoutEffect(() => {
     if (previousIntroHidden.current === isIntroHidden) return;
     previousIntroHidden.current = isIntroHidden;
 
-    const hiddenElements = [...heroElements.current, formSection.current].filter(Boolean);
+    const hiddenElements = [
+      ...heroElements.current,
+      formSection.current,
+      howItWorksSection.current,
+    ].filter(Boolean);
     const duration = getMotionDuration(0.3);
 
     if (isIntroHidden) {
-      gsap.to(hiddenElements, {
-        autoAlpha: 0,
-        x: -18,
-        duration,
-        ease: 'power2.out',
-        overwrite: 'auto',
-        onComplete: () => gsap.set(hiddenElements, { display: 'none' }),
-      });
-      gsap.to(barbellElements.current.filter(Boolean), {
-        rotationY: '+=360',
-        transformPerspective: 900,
-        transformOrigin: 'center center',
-        duration: getMotionDuration(1.1),
-        ease: 'power2.inOut',
-        overwrite: 'auto',
-      });
+      animateGenerationStart();
       return undefined;
     }
 
@@ -73,48 +150,48 @@ export default function App() {
   }, [isIntroHidden]);
 
   return (
-    <div className="flex min-h-dvh flex-col bg-canvas text-ink">
+    <div
+      className="flex min-h-dvh flex-col bg-canvas text-ink"
+      onClick={handleInPageNavigation}
+    >
       <Header />
 
       <main className="mx-auto w-full max-w-[1152px] flex-1 px-4 pb-16 pt-4 lg:px-8 lg:pb-20 lg:pt-6">
         <Hero
+          sectionRef={heroSection}
           hiddenElements={heroElements}
           barbellElements={barbellElements}
           ariaHidden={isIntroHidden}
+          status={status}
         />
 
-        <HowItWorks />
+        <HowItWorks sectionRef={howItWorksSection} />
 
         <section
           id="montar-ficha"
           aria-labelledby="montar-ficha-titulo"
           className="mt-12 lg:mt-16"
         >
-          <div className="flex flex-wrap items-start gap-8 lg:gap-12">
-            <div
-              ref={formSection}
-              className="w-full lg:w-[416px] lg:shrink-0"
+          <div ref={formSection} className="w-full">
+            <h2
+              id="montar-ficha-titulo"
+              className="display mb-6 text-[32px] lg:text-[40px]"
             >
-              <h2
-                id="montar-ficha-titulo"
-                className="display mb-6 text-[32px] lg:text-[40px]"
-              >
-                Conte como você treina
-              </h2>
-              <WorkoutForm
-                onSubmit={generate}
-                busy={status === 'loading'}
-              />
-            </div>
-
-            <div className="min-w-0 w-full flex-[999_1_520px]">
-              {hasPlan ? (
-                <WorkoutResult plan={plan} values={values} onReset={reset} />
-              ) : (
-                <SheetStates status={status} onRetry={() => generate(values)} />
-              )}
-            </div>
+              Conte como você treina
+            </h2>
+            <WorkoutForm
+              onSubmit={handleGenerate}
+              busy={status === 'loading'}
+            />
           </div>
+
+          {hasPlan && <WorkoutResult plan={plan} values={values} onReset={reset} />}
+          {status === 'loading' && <SheetStates status={status} />}
+          {status === 'error' && (
+            <div className="mt-8">
+              <SheetStates status={status} onRetry={() => handleGenerate(values)} />
+            </div>
+          )}
         </section>
       </main>
 

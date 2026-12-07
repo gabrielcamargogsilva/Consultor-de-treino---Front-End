@@ -20,9 +20,10 @@ const STEPS = [
 ];
 
 /** Seção explicativa em três passos. */
-export default function HowItWorks() {
+export default function HowItWorks({ sectionRef }) {
   return (
     <section
+      ref={sectionRef}
       id="como-funciona"
       aria-labelledby="como-funciona-titulo"
       className="mt-12 lg:mt-16"
