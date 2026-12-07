@@ -21,12 +21,13 @@ export default function App() {
   const heroSection = useRef(null);
   const formSection = useRef(null);
   const howItWorksSection = useRef(null);
+  const resultColumn = useRef(null);
   const scrollProxy = useRef({ y: 0 });
   const scrollTween = useRef(null);
 
-  const animateScrollTo = (target, onComplete) => {
+  const animateScrollTo = (target, onComplete, offset = 0) => {
     const duration = getMotionDuration(0.75);
-    const targetY = target.getBoundingClientRect().top + window.scrollY;
+    const targetY = Math.max(0, target.getBoundingClientRect().top + window.scrollY - offset);
 
     scrollTween.current?.kill();
     if (!duration) {
@@ -146,8 +147,12 @@ export default function App() {
       overwrite: 'auto',
       clearProps: 'transform',
     });
+
+    if (status === 'error' && resultColumn.current) {
+      animateScrollTo(resultColumn.current, undefined, 24);
+    }
     return undefined;
-  }, [isIntroHidden]);
+  }, [isIntroHidden, status]);
 
   return (
     <div
@@ -188,7 +193,7 @@ export default function App() {
           {hasPlan && <WorkoutResult plan={plan} values={values} onReset={reset} />}
           {status === 'loading' && <SheetStates status={status} />}
           {status === 'error' && (
-            <div className="mt-8">
+            <div ref={resultColumn} className="mt-8">
               <SheetStates status={status} onRetry={() => handleGenerate(values)} />
             </div>
           )}
